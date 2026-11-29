@@ -1,7 +1,7 @@
 # 芸能人雑学：大倉空人さん ショート（縦 1080x1920）の組み立て
 # 写真12枚（アカウント主がくれたもの・11/29）＋ずんだもんの音声18個＋テロップ
 # 11/29 アカウント主：写真は画面いっぱい・テロップは白文字＋黒い背景・フォントはコーポレート・ロゴ・声は1.3倍速
-# 「小学6年生でスカウトされ、芸能界入り。」の音声はまだ届いていない（届いたら CLIPS に足す）
+# 「小学6年生でスカウトされ、芸能界入り。」は11/29にあとから届いた音声（voice19）
 # 実行：python3 このファイル <素材フォルダ> <出力.mp4> <確認画像フォルダ>
 import os, subprocess, sys
 from PIL import Image, ImageDraw, ImageFilter, ImageEnhance, ImageFont
@@ -19,6 +19,7 @@ CLIPS = [
     ("voice01", "イケメンなだけじゃ、／ここまで来られなかった。", ["イケメン"], "photo01", True),
     ("voice02", "「原因は自分にある。」の／大倉空人。", ["大倉空人"], "photo02", True),
     ("voice03", "実は、最初から／順風満帆だったわけじゃない。", ["順風満帆"], "photo07", True),
+    ("voice19", "小学6年生でスカウトされ、／芸能界入り。", ["小学6年生"], "photo08", True),
     ("voice04", "EBiDANの研究生として／活動する中で、", ["研究生"], "photo08", False),
     ("voice05", "歌割りを失う悔しさや、／順位の壁にもぶつかった。", ["悔しさ", "順位の壁"], "photo08", True),
     ("voice06", "自分の実力を／思い知らされ、", ["実力"], "photo05", False),
@@ -81,8 +82,10 @@ for i, c in enumerate(CLIPS):
         scenes[-1] = (c[3], scenes[-1][1], s1)
     else:
         scenes.append((c[3], s0, s1))
-# テロップの表示時間（声の始まりから、次の声の直前まで）
-subs = [(times[i][0], times[i][1] + times[i][2], c[1], c[2]) for i, c in enumerate(CLIPS)]
+# テロップの表示時間：声より LEAD 秒早く出す（11/29 アカウント主「テロップ出すの遅い」）・次のテロップまで出しっぱなし
+LEAD = 0.25
+starts = [max(0.0, times[i][0] - LEAD) for i in range(len(CLIPS))]
+subs = [(starts[i], starts[i + 1] if i + 1 < len(CLIPS) else total, c[1], c[2]) for i, c in enumerate(CLIPS)]
 
 
 # ---------- 写真（画面いっぱい） ----------
@@ -117,7 +120,7 @@ def draw_sub(im, text, golds, alpha):
         size -= 2
         font = ImageFont.truetype(FONT, size)
     pad_x, pad_y, lh = 22, 14, int(size * 1.45)
-    y0 = 1380 + (3 - len(lines)) * lh // 2 - lh // 2
+    y0 = H // 2 - (len(lines) * lh - (lh - size)) // 2  # 画面のまん中（11/29 アカウント主）
     layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
     a = int(255 * alpha)
@@ -143,7 +146,7 @@ for f in range(N):
         img = Image.blend(img, photo_frame(n2, 0, n1 - n0), (t - (s1 - XF)) / XF)
     for (a0, a1, text, golds) in subs:
         if a0 <= t < a1:
-            img = draw_sub(img, text, golds, min(1, (t - a0) / 0.12))
+            img = draw_sub(img, text, golds, 1.0)  # ふわっと出さず、すぐ出す
     if t < 0.3:
         img = Image.blend(Image.new("RGB", (W, H)), img, t / 0.3)
     img.save(os.path.join(tmp, f"{f:05d}.png"))
