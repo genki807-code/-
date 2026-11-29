@@ -37,7 +37,7 @@ CLIPS = [
     ("voice18", "大倉空人の魅力は、／きっとその姿勢にある。", ["姿勢"], "photo06", True),
 ]
 # ロゴ・商品名をぼかす場所（写真の元の大きさでの x1,y1,x2,y2）
-BLUR = {"photo01": [(320, 10, 700, 235)], "photo10": [(505, 385, 715, 943)]}
+BLUR = {}  # 11/29 アカウント主「もざいくなしで」（前は photo01 の帽子・photo10 のレモンティーをぼかしていた）
 
 src, out, chk = sys.argv[1], sys.argv[2], sys.argv[3]
 os.makedirs(chk, exist_ok=True)
@@ -113,6 +113,7 @@ def photo_frame(name, t, d_scene):
 
 # ---------- テロップ（白い文字＋黒い背景） ----------
 def draw_sub(im, text, golds, alpha):
+    text = text.replace("、", "").replace("。", "")  # 句読点は出さない（11/29 アカウント主）
     lines = text.split("／")
     size = 72
     font = ImageFont.truetype(FONT, size)
