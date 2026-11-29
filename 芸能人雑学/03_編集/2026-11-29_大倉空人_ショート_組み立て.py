@@ -124,12 +124,13 @@ def draw_sub(im, text, golds, alpha):
     layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
     a = int(255 * alpha)
+    # 黒い背景は、行ごとに分けずに1つにつなげる（11/29 アカウント主）
+    mw = max(font.getlength(l) for l in lines)
+    d.rectangle([(W - mw) / 2 - pad_x, y0 - pad_y, (W + mw) / 2 + pad_x, y0 + (len(lines) - 1) * lh + size + pad_y],
+                fill=(0, 0, 0, int(a * 0.92)))
     for li, line in enumerate(lines):
-        w = font.getlength(line)
-        x = (W - w) / 2
-        y = y0 + li * lh
-        d.rectangle([x - pad_x, y - pad_y, x + w + pad_x, y + size + pad_y], fill=(0, 0, 0, int(a * 0.92)))
-        d.text((x, y), line, font=font, fill=(255, 255, 255, a))
+        x = (W - font.getlength(line)) / 2
+        d.text((x, y0 + li * lh), line, font=font, fill=(255, 255, 255, a))
     return Image.alpha_composite(im.convert("RGBA"), layer).convert("RGB")
 
 
